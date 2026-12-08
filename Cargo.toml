@@ -1,0 +1,10 @@
+[package]
+name = "pl-subtitle-text"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/dozr83/pl-subtitle-text"
+description = "Subtitle text helpers, SRT parsing, and sample-based language classification"
+
+[dependencies]
+encoding_rs = "0.8"
