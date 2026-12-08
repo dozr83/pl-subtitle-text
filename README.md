@@ -1,6 +1,6 @@
 # pl-subtitle-text
 
-Chinese version: [README.zh-CN.md](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md)
 
 Repository: <https://github.com/dozr83/pl-subtitle-text>
 

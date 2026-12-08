@@ -1,6 +1,6 @@
 # pl-subtitle-text
 
-英文版本：[README.md](README.md)
+[English](README.md) | 简体中文
 
 仓库地址：<https://github.com/dozr83/pl-subtitle-text>
 
