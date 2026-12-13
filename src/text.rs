@@ -146,18 +146,24 @@ fn is_cjk_cp(cp: u32) -> bool {
         || (0xFF00..=0xFFEF).contains(&cp)
 }
 
-/// First Han run as a short gloss for subtitles.
+/// First Han run as a short gloss, retaining senses joined by `；`.
 pub fn short_zh(zh: &str) -> String {
     let s = match zh.find('）') {
         Some(i) => &zh[i + '）'.len_utf8()..],
         None => zh,
     };
     let mut out = String::new();
-    for c in s.chars() {
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
         if is_han(c) {
             out.push(c);
         } else if !out.is_empty() {
-            break;
+            let another_sense = chars.peek().map(|next| is_han(*next)).unwrap_or(false);
+            if c == '；' && another_sense {
+                out.push(c);
+            } else {
+                break;
+            }
         }
     }
     if out.is_empty() {
@@ -423,8 +429,9 @@ mod tests {
     }
 
     #[test]
-    fn short_zh_takes_first_han_run() {
+    fn short_zh_keeps_semicolon_separated_senses() {
         assert_eq!(short_zh("（正式）你好，欢迎"), "你好");
+        assert_eq!(short_zh("a. 学习；刻意的"), "学习；刻意的");
         assert_eq!(short_zh("hello"), "hello");
     }
 
