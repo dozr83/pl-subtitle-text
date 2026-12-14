@@ -146,31 +146,17 @@ fn is_cjk_cp(cp: u32) -> bool {
         || (0xFF00..=0xFFEF).contains(&cp)
 }
 
-/// First Han run as a short gloss, retaining senses joined by `；`.
+/// Short gloss: from the first Han char up to `#`, keeping inner punctuation.
 pub fn short_zh(zh: &str) -> String {
-    let s = match zh.find('）') {
-        Some(i) => &zh[i + '）'.len_utf8()..],
+    let body = match zh.find('#') {
+        Some(i) => &zh[..i],
         None => zh,
     };
-    let mut out = String::new();
-    let mut chars = s.chars().peekable();
-    while let Some(c) = chars.next() {
-        if is_han(c) {
-            out.push(c);
-        } else if !out.is_empty() {
-            let another_sense = chars.peek().map(|next| is_han(*next)).unwrap_or(false);
-            if c == '；' && another_sense {
-                out.push(c);
-            } else {
-                break;
-            }
-        }
-    }
-    if out.is_empty() {
-        zh.trim().to_string()
-    } else {
-        out
-    }
+    let start = match body.char_indices().find(|(_, c)| is_han(*c)) {
+        Some((i, _)) => i,
+        None => return zh.trim().to_string(),
+    };
+    body[start..].trim().to_string()
 }
 
 fn has_ascii_letter(s: &[u8]) -> bool {
@@ -429,9 +415,11 @@ mod tests {
     }
 
     #[test]
-    fn short_zh_keeps_semicolon_separated_senses() {
-        assert_eq!(short_zh("（正式）你好，欢迎"), "你好");
+    fn short_zh_keeps_text_up_to_hash() {
         assert_eq!(short_zh("a. 学习；刻意的"), "学习；刻意的");
+        assert_eq!(short_zh("n. 骨-意"), "骨-意");
+        assert_eq!(short_zh("n. 查尔斯：自由人 #名字含义"), "查尔斯：自由人");
+        assert_eq!(short_zh("n. 查尔斯：自由人"), "查尔斯：自由人");
         assert_eq!(short_zh("hello"), "hello");
     }
 
